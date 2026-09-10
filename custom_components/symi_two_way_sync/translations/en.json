@@ -77,12 +77,5 @@
       "name": "Describe",
       "description": "Write queue and echo-cache status to the log."
     }
-  },
-  "entity": {
-    "switch": {
-      "member": {
-        "name": "{entity}"
-      }
-    }
   }
 }

@@ -5,9 +5,6 @@ from typing import Final
 
 DOMAIN: Final = "symi_two_way_sync"
 
-# Entity platforms exposed under each sync config entry (HA-native UI buttons).
-PLATFORMS: Final[list[str]] = ["switch"]
-
 CONF_NAME: Final = "name"
 CONF_ENTITIES: Final = "entities"
 CONF_DIRECTION: Final = "direction"

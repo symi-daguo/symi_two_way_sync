@@ -17,8 +17,8 @@ from .const import (
     DEFAULT_DEBOUNCE_MS,
     DIRECTION_TWO_WAY,
     DOMAIN,
-    PLATFORMS,
 )
+from .device_link import async_setup_device_links, async_teardown_device_links
 from .engine import SymiSyncEngine
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,9 +42,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     engine = SymiSyncEngine(hass, group)
     await engine.async_start()
 
-    hass.data[DOMAIN][entry.entry_id] = {"engine": engine}
+    hass.data[DOMAIN][entry.entry_id] = {
+        **hass.data[DOMAIN].get(entry.entry_id, {}),
+        "engine": engine,
+    }
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Attach real member entities to this sync device so the device page
+    # shows native more-info (light color, cover position, climate, …).
+    await async_setup_device_links(hass, entry, group)
 
     if not hass.data[DOMAIN].get("_services"):
         async def _reload_all(_call: ServiceCall) -> None:
@@ -78,7 +83,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    async_teardown_device_links(hass, entry.entry_id)
     data = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     if data and (engine := data.get("engine")):
         await engine.async_stop()
@@ -89,7 +94,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         for svc in ("reload", "describe"):
             if hass.services.has_service(DOMAIN, svc):
                 hass.services.async_remove(DOMAIN, svc)
-    return unload_ok
+    return True
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
