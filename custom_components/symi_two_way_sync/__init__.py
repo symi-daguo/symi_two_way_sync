@@ -13,12 +13,6 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
-async def async_setup(hass: Any, config: dict[str, Any]) -> bool:
-    from . import runtime
-
-    return await runtime.async_setup(hass, config)
-
-
 async def async_setup_entry(hass: Any, entry: Any) -> bool:
     from . import runtime
 

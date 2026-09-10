@@ -6,7 +6,6 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.helpers import config_validation as cv
 
 from .const import (
     CONF_DEBOUNCE_MS,
@@ -24,8 +23,6 @@ from .engine import SymiSyncEngine
 
 _LOGGER = logging.getLogger(__name__)
 
-CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-
 
 def _entry_group(entry: ConfigEntry) -> dict[str, Any]:
     raw = {**entry.data, **entry.options}
@@ -37,11 +34,6 @@ def _entry_group(entry: ConfigEntry) -> dict[str, Any]:
         CONF_DELAY_MS: int(raw.get(CONF_DELAY_MS, 0)),
         CONF_ENABLED: bool(raw.get(CONF_ENABLED, True)),
     }
-
-
-async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
-    hass.data.setdefault(DOMAIN, {})
-    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
