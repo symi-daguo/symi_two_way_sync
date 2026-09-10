@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "添加双向同步",
+        "description": "选择至少两个已接入 Home Assistant 的实体（含官方 KNX 集成生成的实体）。本集成只做实体之间的状态同步，不直接连接 KNX 网关。",
+        "data": {
+          "name": "名称",
+          "entities": "同步实体",
+          "direction": "同步方向",
+          "debounce_ms": "防抖时间",
+          "delay_ms": "额外延时",
+          "enabled": "启用同步"
+        },
+        "data_description": {
+          "name": "便于识别的中文名称，例如「客厅灯 KNX ↔ WiFi」。",
+          "entities": "至少两个实体。同类实体同步完整属性；开关类跨域仅同步开/关。",
+          "direction": "双向：任意一端变化同步到其余；单向：仅第一个实体驱动其余。",
+          "debounce_ms": "滑条/连续调节时合并事件的等待时间（毫秒）。",
+          "delay_ms": "写入目标前的额外等待（毫秒），一般保持 0。",
+          "enabled": "关闭后保留配置但不执行同步。"
+        }
+      }
+    },
+    "error": {
+      "name_required": "请填写名称",
+      "need_two_entities": "请至少选择两个实体",
+      "duplicate_entities": "实体列表中存在重复项"
+    },
+    "abort": {
+      "already_configured": "相同实体组合的同步已存在"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "修改同步配置",
+        "description": "可随时修改实体、方向与防抖参数。保存后立即生效。",
+        "data": {
+          "name": "名称",
+          "entities": "同步实体",
+          "direction": "同步方向",
+          "debounce_ms": "防抖时间",
+          "delay_ms": "额外延时",
+          "enabled": "启用同步"
+        },
+        "data_description": {
+          "name": "便于识别的中文名称。",
+          "entities": "至少两个实体。",
+          "direction": "双向或单向。",
+          "debounce_ms": "防抖毫秒。",
+          "delay_ms": "额外延时毫秒。",
+          "enabled": "是否启用。"
+        }
+      }
+    },
+    "error": {
+      "name_required": "请填写名称",
+      "need_two_entities": "请至少选择两个实体",
+      "duplicate_entities": "实体列表中存在重复项"
+    }
+  },
+  "selector": {
+    "direction": {
+      "options": {
+        "two_way": "双向同步",
+        "one_way": "单向同步（第一个 → 其余）"
+      }
+    }
+  },
+  "services": {
+    "reload": {
+      "name": "重新加载",
+      "description": "重新加载全部双向同步配置。"
+    },
+    "describe": {
+      "name": "查看状态",
+      "description": "将各同步组队列与回环缓存状态写入日志。"
+    }
+  },
+  "entity": {
+    "switch": {
+      "member": {
+        "name": "{entity}"
+      }
+    }
+  }
+}

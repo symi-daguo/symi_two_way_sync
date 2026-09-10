@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add two-way sync",
+        "description": "Pick at least two Home Assistant entities (including ones from the official KNX integration). This integration only syncs entity state — it does not talk to a KNX gateway.",
+        "data": {
+          "name": "Name",
+          "entities": "Entities",
+          "direction": "Direction",
+          "debounce_ms": "Debounce",
+          "delay_ms": "Extra delay",
+          "enabled": "Enabled"
+        },
+        "data_description": {
+          "name": "A friendly label, e.g. Living room KNX ↔ Wi-Fi.",
+          "entities": "At least two entities. Same-domain syncs full attributes; cross-domain toggles sync on/off only.",
+          "direction": "Two-way mirrors any member; one-way mirrors the first entity to the rest.",
+          "debounce_ms": "Milliseconds to coalesce rapid slider events.",
+          "delay_ms": "Optional wait before writing the target (usually 0).",
+          "enabled": "Keep the config without running sync when off."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Name is required",
+      "need_two_entities": "Select at least two entities",
+      "duplicate_entities": "Duplicate entities are not allowed"
+    },
+    "abort": {
+      "already_configured": "A sync with the same entities already exists"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit sync",
+        "description": "Update entities, direction and debounce. Changes apply immediately.",
+        "data": {
+          "name": "Name",
+          "entities": "Entities",
+          "direction": "Direction",
+          "debounce_ms": "Debounce",
+          "delay_ms": "Extra delay",
+          "enabled": "Enabled"
+        },
+        "data_description": {
+          "name": "Friendly name.",
+          "entities": "At least two entities.",
+          "direction": "Two-way or one-way.",
+          "debounce_ms": "Debounce in ms.",
+          "delay_ms": "Extra delay in ms.",
+          "enabled": "Whether sync is active."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Name is required",
+      "need_two_entities": "Select at least two entities",
+      "duplicate_entities": "Duplicate entities are not allowed"
+    }
+  },
+  "selector": {
+    "direction": {
+      "options": {
+        "two_way": "Two-way",
+        "one_way": "One-way (first → others)"
+      }
+    }
+  },
+  "services": {
+    "reload": {
+      "name": "Reload",
+      "description": "Reload all two-way sync entries."
+    },
+    "describe": {
+      "name": "Describe",
+      "description": "Write queue and echo-cache status to the log."
+    }
+  },
+  "entity": {
+    "switch": {
+      "member": {
+        "name": "{entity}"
+      }
+    }
+  }
+}
