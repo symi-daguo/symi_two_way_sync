@@ -66,6 +66,42 @@ def test_light_single_color_descriptor() -> None:
     assert "xy_color" not in data
 
 
+def test_climate_set_temperature_prefers_combined() -> None:
+    domain, service, data = resolve_service_call(
+        "climate",
+        {"state": "heat", "temperature": 24, "hvac_mode": "heat"},
+    )
+    assert (domain, service) == ("climate", "set_temperature")
+    assert data["temperature"] == 24
+    assert data["hvac_mode"] == "heat"
+
+
+def test_fan_percentage_setter() -> None:
+    domain, service, data = resolve_service_call(
+        "fan", {"state": "on", "percentage": 40}
+    )
+    assert (domain, service) == ("fan", "set_percentage")
+    assert data["percentage"] == 40
+
+
+def test_climate_number_bridge() -> None:
+    assert convert_payload(
+        {"state": "heat", "temperature": 22}, "climate", "input_number"
+    ) == {"state": "22", "value": 22.0}
+    out = convert_payload({"state": "22", "value": 22}, "number", "climate")
+    assert out is not None
+    assert out["temperature"] == 22
+
+
+def test_scene_button_bridge() -> None:
+    assert convert_payload({"state": "on"}, "scene", "button") == {
+        "state": "on",
+        "pressed": True,
+    }
+    assert resolve_service_call("button", {"pressed": True}) == ("button", "press", {})
+    assert resolve_service_call("scene", {"state": "on"}) == ("scene", "turn_on", {})
+
+
 if __name__ == "__main__":
     test_same_domain_light_passthrough()
     test_cross_domain_switch_light()
@@ -73,4 +109,8 @@ if __name__ == "__main__":
     test_echo_signature_stable()
     test_resolve_light_and_cover()
     test_light_single_color_descriptor()
+    test_climate_set_temperature_prefers_combined()
+    test_fan_percentage_setter()
+    test_climate_number_bridge()
+    test_scene_button_bridge()
     print("ok")

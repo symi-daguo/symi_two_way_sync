@@ -117,8 +117,11 @@ def extract_payload(state: "State", kind: str) -> dict[str, Any]:
             pass
     elif kind in ("select", "input_select"):
         payload["option"] = state.state
-    elif kind == "input_text":
+    elif kind in ("input_text", "text"):
         payload["value"] = state.state
+    elif kind == "button":
+        # Momentary — only used as a fire-once trigger to peer button/scene/script.
+        payload["pressed"] = True
     elif kind == "humidifier":
         if "humidity" in attrs:
             payload["humidity"] = attrs["humidity"]
@@ -161,6 +164,30 @@ def convert_payload(
         "input_select",
     ):
         return {"state": payload.get("state"), "option": payload.get("option", payload.get("state"))}
+
+    if source_kind in ("input_text", "text") and target_kind in ("input_text", "text"):
+        return {"state": payload.get("state"), "value": payload.get("value", payload.get("state"))}
+
+    # Climate ↔ climate already handled by same-domain. Climate ↔ number: setpoint.
+    if source_kind == "climate" and target_kind in ("number", "input_number"):
+        temp = payload.get("temperature")
+        if temp is None:
+            return None
+        return {"state": str(temp), "value": float(temp)}
+    if source_kind in ("number", "input_number") and target_kind == "climate":
+        try:
+            temp = float(payload.get("value", payload.get("state")))
+        except (TypeError, ValueError):
+            return None
+        return {"state": "heat", "temperature": temp, "hvac_mode": "heat"}
+
+    # Scene / button / script fire-once peers
+    if source_kind in ("scene", "button", "script") and target_kind in (
+        "scene",
+        "button",
+        "script",
+    ):
+        return {"state": "on", "pressed": True}
 
     # Cross-domain: only binary/on-off when both sides are toggleable.
     if source_kind in TOGGLE_DOMAINS and target_kind in TOGGLE_DOMAINS:
@@ -603,26 +630,34 @@ def resolve_service_call(
     if kind == "fan":
         if _is_on(state) is False or state == "off":
             return "fan", "turn_off", data
+        # Prefer dedicated setters when only speed/preset changed (新风常见).
+        if "percentage" in payload and len([k for k in payload if k != "state"]) == 1:
+            return "fan", "set_percentage", {"percentage": int(payload["percentage"])}
+        if "preset_mode" in payload and "percentage" not in payload:
+            return "fan", "set_preset_mode", {"preset_mode": payload["preset_mode"]}
         for key in ("percentage", "preset_mode", "oscillating", "direction"):
             if key in payload:
                 data[key] = payload[key]
         return "fan", "turn_on", data
 
     if kind == "climate":
-        if state == "off":
-            return "climate", "turn_off", data
-        if "hvac_mode" in payload:
-            data["hvac_mode"] = payload["hvac_mode"]
-            return "climate", "set_hvac_mode", data
+        # Prefer set_temperature (may include hvac_mode) so setpoint + mode
+        # land in one call — important for KNX floor heating / AC.
+        if state == "off" or payload.get("hvac_mode") == "off":
+            return "climate", "set_hvac_mode", {"hvac_mode": "off"}
         if any(k in payload for k in ("temperature", "target_temp_high", "target_temp_low")):
             for k in ("temperature", "target_temp_high", "target_temp_low", "hvac_mode"):
-                if k in payload:
+                if k in payload and payload[k] is not None:
                     data[k] = payload[k]
             return "climate", "set_temperature", data
+        if "hvac_mode" in payload and payload["hvac_mode"] is not None:
+            return "climate", "set_hvac_mode", {"hvac_mode": payload["hvac_mode"]}
         if "fan_mode" in payload:
             return "climate", "set_fan_mode", {"fan_mode": payload["fan_mode"]}
         if "swing_mode" in payload:
             return "climate", "set_swing_mode", {"swing_mode": payload["swing_mode"]}
+        if "humidity" in payload:
+            return "climate", "set_humidity", {"humidity": payload["humidity"]}
         return "climate", "turn_on", data
 
     if kind == "lock":
@@ -660,6 +695,15 @@ def resolve_service_call(
         if value is None:
             return None
         return "input_text", "set_value", {"value": str(value)}
+
+    if kind == "text":
+        value = payload.get("value", payload.get("state"))
+        if value is None:
+            return None
+        return "text", "set_value", {"value": str(value)}
+
+    if kind == "button":
+        return "button", "press", data
 
     if kind == "humidifier":
         if state == "off":

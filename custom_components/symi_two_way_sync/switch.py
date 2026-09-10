@@ -37,7 +37,7 @@ async def async_setup_entry(
     entities: list[str] = list(raw.get(CONF_ENTITIES) or [])
     name = str(raw.get(CONF_NAME) or entry.title)
 
-    sw_version = "1.0.3"
+    sw_version = "1.0.4"
     try:
         integration = await async_get_integration(hass, DOMAIN)
         if integration.version is not None:

@@ -27,7 +27,9 @@ WORKER_CONCURRENCY: Final = 2
 MIN_OUTBOUND_INTERVAL_S: Final = 0.05
 MAX_CONCURRENT_APPLIES: Final = 8
 
-# Writable domains commonly exposed by KNX and other HA platforms.
+# Writable domains: align with HA KNX platforms + common HA counterparts.
+# KNX exposes: light/switch/cover/climate/fan/scene/number/select/text/button/...
+# Sensors / binary_sensors / weather are read-only and intentionally omitted.
 SYNCABLE_DOMAINS: Final[tuple[str, ...]] = (
     "light",
     "switch",
@@ -42,6 +44,7 @@ SYNCABLE_DOMAINS: Final[tuple[str, ...]] = (
     "input_select",
     "input_boolean",
     "input_text",
+    "text",
     "humidifier",
     "water_heater",
     "vacuum",
@@ -50,6 +53,7 @@ SYNCABLE_DOMAINS: Final[tuple[str, ...]] = (
     "automation",
     "valve",
     "siren",
+    "button",
 )
 
 # Domains that only expose on/off style control across domain boundaries.
@@ -66,6 +70,9 @@ TOGGLE_DOMAINS: Final[frozenset[str]] = frozenset(
         "media_player",
         "vacuum",
         "water_heater",
+        "climate",
+        "cover",
+        "valve",
     }
 )
 
